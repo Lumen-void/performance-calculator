@@ -1,0 +1,9 @@
+{
+  "name": "local/performance-calculator",
+  "description": "Task tracker performance calculator",
+  "type": "project",
+  "require": {
+    "php": ">=7.4",
+    "phpoffice/phpspreadsheet": "^1.29"
+  }
+}

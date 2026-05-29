@@ -1,0 +1,14 @@
+.DS_Store
+
+# Dependencies
+/vendor/
+
+# Runtime data and user uploads
+/data/*.json
+!/data/.htaccess
+/uploads/*
+!/uploads/.htaccess
+
+# Local/editor files
+/.idea/
+/.vscode/
