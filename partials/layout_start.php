@@ -40,7 +40,7 @@ if (!empty($isOwner)) {
   <div class="layout">
     <aside class="sidebar">
       <div class="sidebar-brand">
-        <img class="brand-logo" src="../imagesandlogo/jsalogo.png" alt="JSA India">
+        <strong><?php echo h($brandName); ?></strong>
       </div>
       <nav class="sidebar-nav">
         <?php foreach ($navItems as $item): ?>

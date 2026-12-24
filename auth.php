@@ -21,36 +21,30 @@ function ensure_data_dir(): void
     }
 }
 
-function default_owner(): array
-{
-    return [
-        'username' => 'owner',
-        'display_name' => 'Owner',
-        'role' => 'owner',
-        'email' => '',
-        'password_hash' => password_hash('owner123', PASSWORD_DEFAULT),
-        'created_at' => date('c'),
-    ];
-}
-
+/**
+ * Missing account storage means the owner has not been provisioned yet.
+ * Never seed credentials or replace a damaged store on a web request.
+ */
 function load_users(): array
 {
-    ensure_data_dir();
     $path = users_file();
-
-    if (!is_file($path)) {
-        $users = [default_owner()];
-        file_put_contents($path, json_encode($users, JSON_UNESCAPED_SLASHES));
-        return $users;
+    if (!file_exists($path) && !is_link($path)) {
+        return [];
     }
 
-    $data = json_decode((string)file_get_contents($path), true);
-    if (!is_array($data)) {
-        $users = [default_owner()];
-        file_put_contents($path, json_encode($users, JSON_UNESCAPED_SLASHES));
-        return $users;
+    $contents = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
+    if ($contents === false) {
+        throw new RuntimeException('Unable to read account storage.');
     }
-
+    $data = json_decode($contents, true);
+    if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE || array_values($data) !== $data) {
+        throw new RuntimeException('Account storage has an invalid format.');
+    }
+    foreach ($data as $entry) {
+        if (!is_array($entry) || !isset($entry['username'], $entry['password_hash'])) {
+            throw new RuntimeException('Account storage has an invalid format.');
+        }
+    }
     return $data;
 }
 
