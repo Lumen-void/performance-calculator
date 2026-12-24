@@ -18,15 +18,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($username === '' || $password === '') {
         $error = 'Please enter your username and password.';
     } else {
-        $users = load_users();
-        $found = find_user($users, $username);
-        if ($found && password_verify($password, (string)($found['password_hash'] ?? ''))) {
-            session_regenerate_id(true);
-            set_session_user($found);
-            header('Location: index.php');
-            exit;
+        try {
+            $users = load_users();
+            $found = find_user($users, $username);
+            if ($found && password_verify($password, (string)($found['password_hash'] ?? ''))) {
+                session_regenerate_id(true);
+                set_session_user($found);
+                header('Location: index.php');
+                exit;
+            }
+            $error = 'Invalid credentials.';
+        } catch (RuntimeException $exception) {
+            http_response_code(503);
+            $error = 'Sign-in is temporarily unavailable. Contact your administrator.';
         }
-        $error = 'Invalid credentials.';
     }
 }
 ?>
@@ -35,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login • JSA Task Portal</title>
+  <title>Login • Task Portal</title>
   <meta name="robots" content="noindex,nofollow">
   <link rel="stylesheet" href="assets/style.css">
 </head>
@@ -44,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <main class="page auth-page">
     <header class="hero">
       <div class="brand brand-login">
-        <img class="brand-logo" src="../imagesandlogo/jsalogo.png" alt="JSA India">
+        <span>Performance Calculator</span>
       </div>
       <p class="subtitle">Sign in with your assigned ID and password.</p>
     </header>
@@ -64,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <?php if ($error !== ''): ?>
         <p class="status error"><?php echo htmlspecialchars($error, ENT_QUOTES, 'UTF-8'); ?></p>
       <?php endif; ?>
-      <p class="helper">Default owner login: <strong>owner</strong> / <strong>owner123</strong></p>
+      <p class="helper">First-time setup? Ask your administrator to provision an owner account locally.</p>
     </section>
   </main>
 </body>
